@@ -1,4 +1,4 @@
-# DEPLOY — REW4RDS by TAKATAK (`239362NZSVFSC`)
+# DEPLOY — REW4RD by TAKATAK (`239362NZSVFSC`)
 
 État : brouillon au portail développeur, scaffold de code déposé dans ce dépôt le 2026-10-28. Voici exactement ce qui reste, pour la vague portail (aucun secret ici — noms de variables seulement).
 
