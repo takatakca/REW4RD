@@ -1,4 +1,4 @@
-# REW4RDS by TAKATAK
+# REW4RD by TAKATAK
 
 **App ID Clover (production) :** `239362NZSVFSC`
 **Développeur :** TAKATAK (compte développeur Clover 9KJ25ATT15TTW)
