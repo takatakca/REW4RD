@@ -30,11 +30,12 @@ describe('gift cards', () => {
     const r = await issueCard(MID, 2000);
     if (!r.ok) throw new Error(r.error);
     expect(await redeemCard(MID, r.code, 1500, { orderId: 'ORDER0000001' })).toEqual({ ok: true, usedCents: 1500, balanceCents: 500 });
-    expect(await redeemCard(MID, r.code, 1500, { orderId: 'ORDER0000001' })).toMatchObject({ ok: false });
+    // A different amount on the same order must still be rejected.
+    expect(await redeemCard(MID, r.code, 100, { orderId: 'ORDER0000001' })).toMatchObject({ ok: false, error: 'Already redeemed on this order.' });
     expect(await redeemCard(MID, r.code, 1500, { orderId: 'ORDER0000002' })).toEqual({ ok: true, usedCents: 500, balanceCents: 0 });
     expect(await redeemCard(MID, r.code, 100)).toMatchObject({ ok: false, error: 'The card is empty.' });
     expect(await reloadCard(MID, r.code, 2500)).toEqual({ ok: true, balanceCents: 2500 });
-    expect(await redeemCard(MID, 'WRONG-CODE', 100)).toMatchObject({ ok: false });
+    expect(await redeemCard(MID, 'WRONG-CODE', 100, { orderId: 'ORDER0000003' })).toMatchObject({ ok: false, error: 'Unknown card.' });
     expect(await liability(MID)).toMatchObject({ cards: 1, liabilityCents: 2500, issuedCents: 2000 });
   });
 
@@ -44,6 +45,15 @@ describe('gift cards', () => {
     const [a, b] = await Promise.all([redeemCard(MID, r.code, 800), redeemCard(MID, r.code, 800)]);
     expect([a, b].map((x) => (x.ok ? x.usedCents : 0)).sort()).toEqual([200, 800]);
     expect((await cardByCode(MID, r.code))?.card.balanceCents).toBe(0);
+  });
+
+  it('requires a stable Clover order ID for redemptions', async () => {
+    const r = await issueCard(MID, 1000);
+    if (!r.ok) throw new Error(r.error);
+    expect(await redeemCard(MID, r.code, 100)).toEqual({ ok: false, error: 'Clover order is required.' });
+    expect(await redeemCard(MID, r.code, 100, { orderId: '   ' })).toEqual({ ok: false, error: 'Clover order is required.' });
+    expect(await redeemCard(MID, r.code, 100, { orderId: 'ORDER0000009' })).toEqual({ ok: true, usedCents: 100, balanceCents: 900 });
+    expect(await redeemCard(MID, r.code, 100, { orderId: 'ORDER0000009' })).toMatchObject({ ok: false, error: 'Already redeemed on this order.' });
   });
 
   it('creates the Clover tender once', async () => {
