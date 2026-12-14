@@ -23,6 +23,11 @@ describe('REW4RD app metadata', () => {
     ]);
   });
 
+  it('does not describe unimplemented Clover payment flows as production-ready', () => {
+    expect(appConfig.summaryFr).toContain('Paiements Clover à intégrer avant production.');
+    expect(appConfig.summaryEn).toContain('Clover payment flows must be integrated before production.');
+  });
+
   it('keeps runtime secrets as variable names, not manifest values', () => {
     expect(appConfig).not.toHaveProperty('clientSecret');
     expect(appConfig).not.toHaveProperty('webhookAuth');
