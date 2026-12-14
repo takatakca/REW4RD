@@ -1,6 +1,6 @@
 # REW4RD by TAKATAK
 
-**App ID Clover (production) :** `239362NZSVFSC`
+**App ID Clover :** `239362NZSVFSC`
 **Développeur :** TAKATAK (compte développeur Clover 9KJ25ATT15TTW)
 **État au portail :** brouillon (draft) — rien de soumis.
 **Dépôt :** takatakca/REW4RD
@@ -19,7 +19,7 @@
 - Le verrou de carte est local au processus; il ne garantit pas l'exclusion mutuelle entre plusieurs instances PostgreSQL.
 - Les tests source ne certifient ni le portail Clover, ni un marchand réel, ni Coolify/PostgreSQL de production.
 
-## Paliers (doctrine de prix de Matt, 2026-10-28)
+## Paliers prévus (doctrine de prix de Matt, 2026-10-28)
 
 Chaque app a SES propres paliers. Base = le nécessaire essentiel · Premium = plus d'avantages · VIP = le full kit, tout ce que Clover offre pour la catégorie.
 
@@ -27,7 +27,7 @@ Chaque app a SES propres paliers. Base = le nécessaire essentiel · Premium = p
 - **Premium 100 $/mois** — + vente sur le site du marchand via Ecommerce (la vente devient une commande Clover) ; échange à la borne et au checkout web ; recharges partout ; solde par téléphone (même client que LOY4LTY).
 - **VIP 150 $/mois** — full kit : registre de groupe multi-succursales complet ; rapports de passif en continu vers 4CCOUNTING ; option d'arrimage à l'API Cartes-cadeaux Clover pour les marchands au programme Clover Gift Cards ; cartes promo pilotées par M4RKETING.
 
-Prix facturés via les plans d'abonnement du Clover App Market (à créer au portail — voir DEPLOY.md).
+Tarifs cibles; plans non créés ni validés dans le portail à ce jour (voir DEPLOY.md).
 
 ## Permissions Clover visées
 
