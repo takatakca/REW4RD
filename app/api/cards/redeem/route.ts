@@ -4,7 +4,7 @@ import { redeemCard } from '@/lib/domain/giftcards';
 
 export const dynamic = 'force-dynamic';
 
-// { code, amountCents, orderId? } → partial redemption allowed; once per (card, order, amount).
+// { code, amountCents, orderId } → partial redemption allowed; once per (card, order).
 export async function POST(req: Request) {
   const c = await requireMerchantOrDevice(req, 'base', { action: 'cards.redeem' });
   if (!isCtx(c)) return c;
