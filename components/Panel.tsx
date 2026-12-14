@@ -24,7 +24,7 @@ export async function Panel({ ctx, section }: { ctx: PageCtx; section: string; q
     );
     case 'redeem': return (
       <Card title={pick(lang, 'Échanger', 'Redeem')} icon="card" sub={pick(lang, 'Dans Clover, payez la commande avec le mode « Carte-cadeau » pour le montant utilisé.', 'In Clover, pay the order with the “Gift card” tender for the amount used.')}>
-        <ApiForm action="/api/cards/redeem" lang={lang} fields={[{ name: 'code', label: 'Code', required: true }, { name: 'amountCents', label: pick(lang, 'Montant ($)', 'Amount ($)'), type: 'money', required: true }, { name: 'orderId', label: pick(lang, 'Commande Clover', 'Clover order') }]}
+        <ApiForm action="/api/cards/redeem" lang={lang} fields={[{ name: 'code', label: 'Code', required: true }, { name: 'amountCents', label: pick(lang, 'Montant ($)', 'Amount ($)'), type: 'money', required: true }, { name: 'orderId', label: pick(lang, 'Commande Clover', 'Clover order'), required: true }]}
           submit={pick(lang, 'Échanger', 'Redeem')} confirm={pick(lang, 'Retirer ce montant de la carte ?', 'Take this amount off the card?')} result={pick(lang, 'Utilisé {usedCents|money} · reste {balanceCents|money}', 'Used {usedCents|money} · left {balanceCents|money}')} />
       </Card>
     );
