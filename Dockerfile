@@ -19,5 +19,5 @@ COPY --from=build /app/public ./public
 COPY --from=build /app/docs ./docs
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD wget -qO- http://127.0.0.1:3000/api/rew4rd/readiness || exit 1
 CMD ["node", "server.js"]
