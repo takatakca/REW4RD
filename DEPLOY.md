@@ -53,7 +53,7 @@ Adresse proposée : `https://rew4rd.on2go.ca` (à créer dans le DNS ; toute aut
 | `NEVER_WRITE_MERCHANTS` | `RNVTBYMCKXEJ1` (On2GO.ca dormant — lecture seule) |
 | `FOODHUB_URL` / `FOODHUB_SUITE_SECRET` | facultatif — lien Suite TAKATAK (voir 5.3) |
 
-4. Deploy. Vérifier `https://rew4rd.on2go.ca/api/health` → `"ok": true`, `"storageMode": "postgres"`, `"missing": []`.
+4. Deploy. Vérifier `https://rew4rd.on2go.ca/api/rew4rd/readiness` → HTTP 200, `"ok": true`, `"storageMode": "postgres"`, `"missing": []`. `/api/health` reste le contrôle de vie partagé; il ne certifie pas à lui seul la persistance PostgreSQL ni tous les secrets propres à la mise en service REW4RD.
 5. Tâche planifiée Coolify (toutes les 5 min) : `curl -fsS -H "Authorization: Bearer $ADMIN_TOKEN" https://rew4rd.on2go.ca/api/cron`.
 
 ### 5.2 Developer Dashboard Clover (app `239362NZSVFSC`)
@@ -102,3 +102,13 @@ Voir `README.md` › « État du code ».
 ## 2026-11-04 — Customer balance bridge
 
 Optional server-only read access for verified Food Hub customers is implemented. Configure the existing dedicated suite URL/key and the same explicit `FOODHUB_CUSTOMER_SUITE_MERCHANTS` website-to-one-merchant map on both servers. PostgreSQL and an active installed merchant record are required in production. See `docs/CUSTOMER_BALANCE_BRIDGE.md` for the full contract, limits and local HTTP/database proof. Keys and real mappings remain in server settings, never Git. No live deployment or Clover certification is claimed.
+
+
+## 7. Release gates — audit du 2026-12-14
+
+Les points suivants restent des bloqueurs de lancement réel; un build vert ne les remplace pas.
+
+- **Paiement Clover confirmé :** l'émission, la recharge et l'échange modifient encore le registre sans relire et confirmer le paiement/commerce correspondant auprès de Clover. L'écran demande au caissier d'encaisser séparément. Ne pas traiter de vraies cartes tant que chaque mutation n'est pas liée à une commande Clover et à une confirmation de paiement vérifiée par webhook + relecture API.
+- **Atomicité :** le solde de la carte et la ligne de journal sont deux écritures distinctes; elles ne sont pas transactionnelles. Le verrou actuel est local au processus et ne protège pas plusieurs réplicas. Ne pas activer plusieurs réplicas; la transaction PostgreSQL/verrou interprocessus doit être fournie par le kit partagé et propagée aux neuf apps avant montée en charge.
+- **Rapport de passif :** le magasin partagé plafonne une lecture de collection à 10 000 lignes; le calcul actuel de passif ne peut donc pas garantir un total complet au-delà de 10 000 cartes. Un agrégat/pagination vérifiable est requis avant de présenter ce chiffre comme exhaustif.
+- **Portail / hébergement :** l'issue GitHub #2 demeure ouverte. App Clover `239362NZSVFSC` documentée DRAFT; plans, permissions, OAuth, webhook, marchand de test, soumission et acceptation restent à vérifier par le propriétaire. Coolify/PostgreSQL de production et preuve HTTP fraîche restent non démontrés.
