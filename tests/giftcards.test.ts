@@ -33,7 +33,7 @@ describe('gift cards', () => {
     // A different amount on the same order must still be rejected.
     expect(await redeemCard(MID, r.code, 100, { orderId: 'ORDER0000001' })).toMatchObject({ ok: false, error: 'Already redeemed on this order.' });
     expect(await redeemCard(MID, r.code, 1500, { orderId: 'ORDER0000002' })).toEqual({ ok: true, usedCents: 500, balanceCents: 0 });
-    expect(await redeemCard(MID, r.code, 100)).toMatchObject({ ok: false, error: 'The card is empty.' });
+    expect(await redeemCard(MID, r.code, 100, { orderId: 'ORDER0000004' })).toMatchObject({ ok: false, error: 'The card is empty.' });
     expect(await reloadCard(MID, r.code, 2500)).toEqual({ ok: true, balanceCents: 2500 });
     expect(await redeemCard(MID, 'WRONG-CODE', 100, { orderId: 'ORDER0000003' })).toMatchObject({ ok: false, error: 'Unknown card.' });
     expect(await liability(MID)).toMatchObject({ cards: 1, liabilityCents: 2500, issuedCents: 2000 });
@@ -42,7 +42,10 @@ describe('gift cards', () => {
   it('two redemptions at the same time cannot spend the same balance twice', async () => {
     const r = await issueCard(MID, 1000);
     if (!r.ok) throw new Error(r.error);
-    const [a, b] = await Promise.all([redeemCard(MID, r.code, 800), redeemCard(MID, r.code, 800)]);
+    const [a, b] = await Promise.all([
+      redeemCard(MID, r.code, 800, { orderId: 'ORDER0000010' }),
+      redeemCard(MID, r.code, 800, { orderId: 'ORDER0000011' }),
+    ]);
     expect([a, b].map((x) => (x.ok ? x.usedCents : 0)).sort()).toEqual([200, 800]);
     expect((await cardByCode(MID, r.code))?.card.balanceCents).toBe(0);
   });
