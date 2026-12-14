@@ -30,7 +30,13 @@ const cardId = (mid: string, code: string) => crypto.createHash('sha256').update
 const locks = new Map<string, Promise<unknown>>();
 async function withCard<T>(id: string, fn: () => Promise<T>): Promise<T> {
   const run = (locks.get(id) ?? Promise.resolve()).catch(() => undefined).then(fn);
-  locks.set(id, run.finally(() => { if (locks.get(id) === run) locks.delete(id); }));
+  locks.set(id, run);
+  // Remove only the last queued operation for this card. The old code stored run.finally(...)
+  // but compared the map value with run, so completed locks were never evicted.
+  void run.then(
+    () => { if (locks.get(id) === run) locks.delete(id); },
+    () => { if (locks.get(id) === run) locks.delete(id); },
+  );
   return run;
 }
 
