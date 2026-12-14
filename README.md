@@ -5,9 +5,19 @@
 **État au portail :** brouillon (draft) — rien de soumis.
 **Dépôt :** takatakca/REW4RD
 
-## Ce que fait l'app
+## Portée et état réel du code
 
-Cartes-cadeaux complètes : vente à la caisse et sur le site du marchand (la vente web devient une vraie commande Clover), échange comme mode de paiement (partiel accepté), recharges, registre au niveau du groupe de marchands, rapports de passif pour 4CCOUNTING. Loi du Québec : aucune expiration, aucuns frais d'inactivité. (Nom du package local : REW4RD.)
+**État de livraison : NO-GO LIVE (2026-12-14).** REW4RD est un prototype Clover; le portail développeur est encore enregistré en brouillon et aucune acceptation de production n'est certifiée. Ne pas soumettre l'app ni l'utiliser pour de vraies cartes avant la fermeture des gates de `DEPLOY.md`.
+
+**Présent dans le code source** : registre interne des cartes, codes dont seule l'empreinte SHA-256 est conservée, consultation de solde, débit partiel dans le registre, rechargement interne, calcul de passif et création d'un tender Clover personnalisé.
+
+**Limites critiques** :
+- L'émission et le rechargement ne vérifient pas encore qu'une commande Clover correspondante a été payée avec succès.
+- La rédemption met à jour le registre interne, mais ne crée pas encore le paiement Clover associé au tender.
+- L'API renvoie un payload QR texte; elle ne génère ni image QR imprimable ni livraison par courriel.
+- La vente Ecommerce, le registre partagé entre marchands/succursales et l'intégration native Clover Gift Cards restent à faire.
+- Le verrou de carte est local au processus; il ne garantit pas l'exclusion mutuelle entre plusieurs instances PostgreSQL.
+- Les tests source ne certifient ni le portail Clover, ni un marchand réel, ni Coolify/PostgreSQL de production.
 
 ## Paliers (doctrine de prix de Matt, 2026-10-28)
 
@@ -36,9 +46,9 @@ Orders R/W · Payments R/W (tender) · Customers R/W · Merchant R ; Ecommerce p
 Cette application fait partie de la suite TAKATAK sur Clover : toutes les apps partagent le même dos d'événements (webhooks Clover), le même **client unique reconnu par son numéro de téléphone** (+ courriel), et les mêmes commandes et paiements Clover. Aucune app ne vit en silo : les données qu'elle produit alimentent les autres apps de la suite (voir « Clover API — Main Stuff — Robot Notepad », section 3, déposé au Drive Opérations et dans `~/workspace/clover-apps/`).
 
 
-## État du code (2026-10-28)
+## Inventaire technique du prototype (audit 2026-12-14)
 
-Application Next.js 16 qui fonctionne (tests verts, build OK). Mise en ligne : `DEPLOY.md` § 5.
+Application Next.js 16. Cet inventaire décrit le code source; il ne constitue pas une preuve de déploiement ou d'acceptation en production.
 
 **Ce qui marche :**
 - **Commun (kit Suite TAKATAK, identique dans les 9 apps)** : connexion Clover OAuth v2 (jetons scellés, rafraîchis
@@ -51,14 +61,16 @@ Application Next.js 16 qui fonctionne (tests verts, build OK). Mise en ligne : `
   Paiements et dépôts, Sécurité et données (export JSON), Journal d'activité · rôle Clover de la personne (propriétaire,
   administrateur, gérant, employé) vérifié par le serveur pour chaque action sensible, et noté au journal · sélecteur
   des 9 apps de la suite (annuaire Food Hub) · version mobile. Comment tout s'emboîte : `docs/SUITE_KIT.md`.
-- Cartes-cadeaux : code de 16 caractères (seul son empreinte SHA-256 est gardée), vente 5 $–1000 $, échange partiel,
-  recharges, solde, registre de chaque mouvement, passif total
+- Registre interne : code de 16 caractères (seule son empreinte SHA-256 est conservée), émission 5 $–1000 $, consultation, débit partiel, recharges et calcul de passif. Ces opérations ne sont pas encore liées à un cycle de paiement Clover vérifié.
 - Loi du Québec : aucune date d'expiration, aucuns frais d'inactivité
-- Mode de paiement Clover « Carte-cadeau REW4RDS » créé à la connexion du marchand ; deux échanges simultanés ne
-  peuvent pas dépenser le même solde
+- Tender Clover personnalisé « Carte-cadeau REW4RDS » créé à la connexion; la route de rédemption n'enregistre pas encore le paiement Clover correspondant. Le test de concurrence couvre un seul processus, pas plusieurs instances.
 
-**Ce qui reste :**
-- Vente web via Ecommerce Clover (Premium), arrimage à l'API Cartes-cadeaux Clover (VIP), QR imprimé.
+**Ce qui reste avant toute mise en production :**
+- Vérifier le paiement Clover d'une commande avant émission/recharge, avec idempotence par commande.
+- Enregistrer et réconcilier le paiement Clover du tender avant de débiter définitivement le solde.
+- Verrouillage transactionnel multi-instance et pagination fiable du passif au-delà de 10 000 cartes.
+- Vente web via Ecommerce Clover (Premium), livraison courriel, QR imprimé, registre multi-succursales et éventuel arrimage à l'API Cartes-cadeaux Clover (VIP).
+- Vérification propriétaire du portail Clover, du déploiement Coolify, de PostgreSQL et des parcours réels sur marchand de test.
 
 **Développer :** `npm install` · `npm run dev` · `npm run typecheck` · `npm test` · `npm run build`. Règles pour
 les agents : `AGENTS.md` ; journal : `WORKLOG.md`.
