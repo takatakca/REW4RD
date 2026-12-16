@@ -2,6 +2,18 @@
 
 État : brouillon au portail développeur, scaffold de code déposé dans ce dépôt le 2026-10-28. Voici exactement ce qui reste, pour la vague portail (aucun secret ici — noms de variables seulement).
 
+## 0. Gate de livraison — NO-GO LIVE (audit 2026-12-14)
+
+Le statut `portalStatus` du manifeste reste `draft`. Ne pas soumettre l'application, l'activer sur un marchand réel ou accepter de fonds tant que les points suivants ne sont pas prouvés :
+
+1. **Émission** — `POST /api/cards` appelle actuellement `issueCard` sans vérifier le paiement d'une commande Clover. Ajouter la vérification serveur d'une commande payée, son montant exact, les remboursements/annulations et une clé d'idempotence avant d'émettre un code.
+2. **Recharge** — `POST /api/cards/reload` crédite actuellement le registre sans commande ni paiement Clover vérifié. Exiger la même preuve de paiement et l'idempotence.
+3. **Rédemption** — `redeemCard` débite le registre interne, mais la route ne crée pas de paiement Clover sur la commande avec le tender REW4RD. Implémenter le paiement, l'idempotence et la réconciliation des échecs avant de débiter définitivement le solde. La création du tender seule ne suffit pas.
+4. **Concurrence et comptabilité** — le verrou actuel est un `Map` mémoire local au processus, pas un verrou PostgreSQL multi-instance. De plus, `liability()` demande 100 000 lignes alors que le store PostgreSQL plafonne une liste à 10 000 : le total peut être incomplet à grande échelle. Corriger et tester ces deux points.
+5. **Infrastructure et acceptation** — confirmer dans le portail Clover l'app `239362NZSVFSC`, les permissions, OAuth, webhooks et plans; déployer sur Coolify avec PostgreSQL et secrets runtime; vérifier SHA servi, `/api/health`, `storageMode=postgres`, `missing=[]`, installation sandbox et scénarios succès/échec/doublon/remboursement sur marchand de test.
+
+Les références Clover utiles sont liées dans `docs/RELEASE_READINESS_2026-12-14.md`. Les étapes réservées au propriétaire restent dans les sections ci-dessous et dans l'issue GitHub #2. Aucun secret, identifiant Coolify ou accès au portail ne doit être ajouté au dépôt.
+
 ## 1. Developer Dashboard (portail développeur Clover, compte 9KJ25ATT15TTW)
 
 - [ ] Ouvrir l'app `239362NZSVFSC` → vérifier nom, pays (Canada), type d'app.
