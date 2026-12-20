@@ -2,7 +2,7 @@
   "name": "rew4rd-by-takatak",
   "version": "0.1.0",
   "private": true,
-  "description": "REW4RDS by TAKATAK \u2014 Clover App Market app, TAKATAK Suite",
+  "description": "REW4RD by TAKATAK \u2014 Clover App Market app, TAKATAK Suite",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
