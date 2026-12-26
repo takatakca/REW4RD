@@ -34,9 +34,11 @@ describe('gift cards', () => {
     expect(await redeemCard(MID, r.code, 250, { orderId: 'ORDER0000001' })).toMatchObject({ ok: false, error: 'Already redeemed on this order.' });
     expect((await cardByCode(MID, r.code))?.card.balanceCents).toBe(500);
     expect(await redeemCard(MID, r.code, 1500, { orderId: 'ORDER0000002' })).toEqual({ ok: true, usedCents: 500, balanceCents: 0 });
-    expect(await redeemCard(MID, r.code, 100)).toMatchObject({ ok: false, error: 'The card is empty.' });
+    expect(await redeemCard(MID, r.code, 100, { orderId: 'ORDER0000003' })).toMatchObject({ ok: false, error: 'The card is empty.' });
     expect(await reloadCard(MID, r.code, 2500)).toEqual({ ok: true, balanceCents: 2500 });
-    expect(await redeemCard(MID, 'WRONG-CODE', 100)).toMatchObject({ ok: false });
+    expect(await redeemCard(MID, 'WRONG-CODE', 100, { orderId: 'ORDER0000004' })).toMatchObject({ ok: false, error: 'Unknown card.' });
+    expect(await redeemCard(MID, r.code, 100, { orderId: '   ' })).toMatchObject({ ok: false, error: 'Clover order ID is required.' });
+    expect((await cardByCode(MID, r.code))?.card.balanceCents).toBe(2500);
     expect(await liability(MID)).toMatchObject({ cards: 1, liabilityCents: 2500, issuedCents: 2000 });
   });
 
