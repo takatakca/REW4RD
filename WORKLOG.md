@@ -10,6 +10,7 @@
 # Work log
 
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
+- 2026-12-26 | Claude C6 (Taktak) | claude/c6-giftcard-idempotency → PR | en revue, non fusionné | un seul rachat de carte-cadeau par commande Clover, commande obligatoire (reprise de la branche en pause du 14 déc.) | Matt : accepter la règle ; les blocages de RELEASE_READINESS (paiement Clover, verrou multi-instance) restent ouverts
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
 - 2026-10-29 | claude (TAKATAK Suite premium) | claude/busy-cannon-5spy86 → PR #1 | PR #1 updated, checks green (typecheck, tests, build), ready for owner review/merge | Premium frame from the shared kit: side menu with sub-menus (this app's screens split into sections), My account (Profile, Plan and billing, Authorized actions, Devices, Payments and deposits, Security and data, Activity log), TAKATAK Suite page + app switcher (Food Hub directory), Help; Clover role in the session, authorized actions checked on the server for each sensitive route, activity log 180 days, JSON data export; fixed forms that crashed when they formatted their own answer; docs/SUITE_KIT.md | owner merges, deploys, ticks Employees: Read in the Clover dashboard (DEPLOY.md § 6)
