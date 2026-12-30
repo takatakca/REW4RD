@@ -66,19 +66,33 @@ export async function cardByCode(mid: string, code: unknown): Promise<{ id: stri
   return d && d.merchantId === mid ? { id, card: d.data } : null;
 }
 
-export async function redeemCard(mid: string, code: unknown, amountCents: number, opts: { orderId?: string | null; by?: string } = {}): Promise<{ ok: true; usedCents: number; balanceCents: number } | { ok: false; error: string }> {
+export async function redeemCard(mid: string, code: unknown, amountCents: number, opts: { orderId: string; by?: string }): Promise<{ ok: true; usedCents: number; balanceCents: number } | { ok: false; error: string }> {
   if (!amountOk(amountCents)) return { ok: false, error: 'Amount is not valid.' };
+  const orderId = typeof opts.orderId === 'string' ? opts.orderId.trim() : '';
+  if (!orderId || orderId.length > 128) return { ok: false, error: 'Clover order ID is required.' };
   const found = await cardByCode(mid, code);
   if (!found) return { ok: false, error: 'Unknown card.' };
   return withCard(found.id, async () => {
     const card = (await getStore().get<Card>(CARDS, found.id))!.data;
     if (card.status !== 'active') return { ok: false as const, error: 'This card is disabled.' };
     if (card.balanceCents <= 0) return { ok: false as const, error: 'The card is empty.' };
-    if (opts.orderId && !(await getStore().claim(`m:${mid}:gift:${found.id}:${opts.orderId}:${amountCents}`, Date.now()))) return { ok: false as const, error: 'Already redeemed on this order.' };
+    // One redemption per card/order. The amount is deliberately excluded so changed-amount retries cannot replay it.
+    const claimKey = `m:${mid}:gift:${found.id}:${orderId}`;
+    if (!(await getStore().claim(claimKey, Date.now()))) return { ok: false as const, error: 'Already redeemed on this order.' };
     const used = Math.min(amountCents, card.balanceCents); // partial redemption: the rest is paid another way
     const next = { ...card, balanceCents: card.balanceCents - used };
-    await getStore().put(CARDS, found.id, mid, next, card.issuedAt);
-    await ledger(mid, { cardId: found.id, last4: card.last4, type: 'redeem', amountCents: -used, balanceAfter: next.balanceCents, orderId: opts.orderId ?? null, by: (opts.by ?? 'Comptoir').slice(0, 60) });
+    try {
+      await getStore().put(CARDS, found.id, mid, next, card.issuedAt);
+      await ledger(mid, { cardId: found.id, last4: card.last4, type: 'redeem', amountCents: -used, balanceAfter: next.balanceCents, orderId, by: (opts.by ?? 'Comptoir').slice(0, 60) });
+    } catch (error) {
+      // Put the balance back, and only then free the order for a retry. If the restore fails too, the claim
+      // stays: refusing a retry is safer than debiting the card twice.
+      try {
+        await getStore().put(CARDS, found.id, mid, card, card.issuedAt);
+        await getStore().deleteKv(claimKey);
+      } catch { /* keep the claim */ }
+      throw error;
+    }
     await emitSuite('card_redeemed', { merchantId: mid, amountCents: used, customerRef: card.customerRef }, `${mid}-redeem-${crypto.randomUUID()}`);
     return { ok: true as const, usedCents: used, balanceCents: next.balanceCents };
   });

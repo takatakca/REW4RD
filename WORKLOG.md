@@ -1,3 +1,4 @@
+- 2026-12-26 20:20 EST | Claude C6 (Taktak) | claude/c6-giftcard-idempotency → PR #10 | en revue, non fusionné | tests demandés par Écran 8 ; une écriture ratée remet le solde et libère la commande | Matt : règle « un rachat par commande » ; restent paiement Clover et verrou multi-instance
 - 2026-12-20 | Codex | codex/rew4rd-verified-dependency-lock | vérification du verrou | supprimer les alertes npm de semver et Vite après #8, en conservant Next.js et les dépendances directes | confirmer npm ci, TypeScript, tests et build du SHA exact en CI avant livraison
 - 2026-12-20 | Codex | fix/suite-postgres-init-20261215 → #8 | conflit résolu | Intégration de main d164af86 sans changement métier, historiques préservés | Vérifier la CI et soumettre à Matt avant toute fusion.
 - 2026-12-15 | Codex | fix/suite-postgres-init-20261215 | brouillon coordonné avec CH4T nº 7 | Reprise de l’initialisation PostgreSQL après échec. TypeScript, 79/79 tests, build et 32/32 lectures locales après disponibilité de la base. | Vérifier les neuf candidats et les autres PR avant toute intégration autorisée. Production non certifiée. Avertissement Next.js 16.4.2 à traiter avant toute publication.
@@ -10,6 +11,7 @@
 # Work log
 
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
+- 2026-12-26 | Claude C6 (Taktak) | claude/c6-giftcard-idempotency → PR | en revue, non fusionné | un seul rachat de carte-cadeau par commande Clover, commande obligatoire (reprise de la branche en pause du 14 déc.) | Matt : accepter la règle ; les blocages de RELEASE_READINESS (paiement Clover, verrou multi-instance) restent ouverts
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
 - 2026-10-29 | claude (TAKATAK Suite premium) | claude/busy-cannon-5spy86 → PR #1 | PR #1 updated, checks green (typecheck, tests, build), ready for owner review/merge | Premium frame from the shared kit: side menu with sub-menus (this app's screens split into sections), My account (Profile, Plan and billing, Authorized actions, Devices, Payments and deposits, Security and data, Activity log), TAKATAK Suite page + app switcher (Food Hub directory), Help; Clover role in the session, authorized actions checked on the server for each sensitive route, activity log 180 days, JSON data export; fixed forms that crashed when they formatted their own answer; docs/SUITE_KIT.md | owner merges, deploys, ticks Employees: Read in the Clover dashboard (DEPLOY.md § 6)
